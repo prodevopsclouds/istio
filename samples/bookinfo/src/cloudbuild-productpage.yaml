@@ -1,0 +1,21 @@
+# cloudbuild-productpage.yaml
+substitutions:
+  ROJECT_ID: "gcp-spb12-g2"
+  _REGION: "asia-south1"
+  _REPO: "bookinfo"
+  _TAG: "test02"
+  _IMAGE_PREFIX: "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}"
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    dir: productpage
+    args: [
+      "build",
+      "-t", "${_IMAGE_PREFIX}/productpage:${_TAG}",
+      "."
+    ]
+  - name: gcr.io/cloud-builders/docker
+    args: ["push", "${_IMAGE_PREFIX}/productpage:${_TAG}"]
+
+images:
+  - "${_IMAGE_PREFIX}/productpage:${_TAG}"

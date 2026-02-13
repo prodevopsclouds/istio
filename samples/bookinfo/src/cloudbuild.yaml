@@ -1,0 +1,104 @@
+# cloudbuild.yaml (at istio/samples/bookinfo/src)
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: E2_HIGHCPU_8
+
+substitutions:
+  # Set your Artifact Registry path here (adjust region/repo if needed)
+  _IMAGE_PREFIX: "asia-south1-docker.pkg.dev/gcp-spb12-g2/bookinfo"
+  _TAG: "test01"
+
+steps:
+  # productpage (Python)
+  - id: build-productpage
+    name: gcr.io/cloud-builders/docker
+    dir: productpage
+    args:
+      [
+        "build",
+        "-t", "${_IMAGE_PREFIX}/productpage:${_TAG}",
+        "-t", "${_IMAGE_PREFIX}/productpage:latest",
+        "."
+      ]
+
+  - id: push-productpage
+    name: gcr.io/cloud-builders/docker
+    waitFor: ["build-productpage"]
+    args: ["push", "${_IMAGE_PREFIX}/productpage:${_TAG}"]
+
+  - id: push-productpage-latest
+    name: gcr.io/cloud-builders/docker
+    waitFor: ["build-productpage"]
+    args: ["push", "${_IMAGE_PREFIX}/productpage:latest"]
+
+  # details (Ruby)
+  - id: build-details
+    name: gcr.io/cloud-builders/docker
+    dir: details
+    args:
+      [
+        "build",
+        "-t", "${_IMAGE_PREFIX}/details:${_TAG}",
+        "-t", "${_IMAGE_PREFIX}/details:latest",
+        "."
+      ]
+
+  - id: push-details
+    name: gcr.io/cloud-builders/docker
+    waitFor: ["build-details"]
+    args: ["push", "${_IMAGE_PREFIX}/details:${_TAG}"]
+
+  - id: push-details-latest
+    name: gcr.io/cloud-builders/docker
+    waitFor: ["build-details"]
+    args: ["push", "${_IMAGE_PREFIX}/details:latest"]
+
+  # reviews (Java)
+  - id: build-reviews
+    name: gcr.io/cloud-builders/docker
+    dir: reviews
+    args:
+      [
+        "build",
+        "-t", "${_IMAGE_PREFIX}/reviews:${_TAG}",
+        "-t", "${_IMAGE_PREFIX}/reviews:latest",
+        "."
+      ]
+
+  - id: push-reviews
+    name: gcr.io/cloud-builders/docker
+    waitFor: ["build-reviews"]
+    args: ["push", "${_IMAGE_PREFIX}/reviews:${_TAG}"]
+
+  - id: push-reviews-latest
+    name: gcr.io/cloud-builders/docker
+    waitFor: ["build-reviews"]
+    args: ["push", "${_IMAGE_PREFIX}/reviews:latest"]
+
+  # ratings (Node.js)
+  - id: build-ratings
+    name: gcr.io/cloud-builders/docker
+    dir: ratings
+    args:
+      [
+        "build",
+        "-t", "${_IMAGE_PREFIX}/ratings:${_TAG}",
+        "-t", "${_IMAGE_PREFIX}/ratings:latest",
+        "."
+      ]
+
+  - id: push-ratings
+    name: gcr.io/cloud-builders/docker
+    waitFor: ["build-ratings"]
+    args: ["push", "${_IMAGE_PREFIX}/ratings:${_TAG}"]
+
+  - id: push-ratings-latest
+    name: gcr.io/cloud-builders/docker
+    waitFor: ["build-ratings"]
+    args: ["push", "${_IMAGE_PREFIX}/ratings:latest"]
+
+images:
+  - "${_IMAGE_PREFIX}/productpage:${_TAG}"
+  - "${_IMAGE_PREFIX}/details:${_TAG}"
+  - "${_IMAGE_PREFIX}/reviews:${_TAG}"
+  - "${_IMAGE_PREFIX}/ratings:${_TAG}"
